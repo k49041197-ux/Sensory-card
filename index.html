@@ -1,0 +1,185 @@
+
+<style>
+.sv-wrap { padding: 1.5rem 0; font-family: Georgia, serif; }
+.sv-prompt { text-align: center; margin-bottom: 2rem; }
+.sv-prompt .eyebrow { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 12px; }
+.sv-prompt h1 { font-size: 22px; font-weight: 400; color: var(--color-text-primary); line-height: 1.4; margin: 0 0 8px; }
+.sv-prompt .sub { font-family: var(--font-sans); font-size: 13px; color: var(--color-text-secondary); }
+.cards-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.scene { perspective: 1000px; width: 196px; height: 340px; cursor: pointer; flex-shrink: 0; }
+.inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 620ms cubic-bezier(0.45,0.05,0.15,1); border-radius: 16px; }
+.scene.flipped .inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.back-face { transform: rotateY(180deg); }
+
+/* DULCE FRONT */
+.dulce-f { background: #f9dde8; }
+.dulce-f .blob1 { position:absolute; width:160px; height:160px; border-radius:60% 40% 55% 45%/50% 60% 40% 50%; top:-40px; right:-30px; background:radial-gradient(circle at 40% 40%,#f2b8cc,transparent 70%); opacity:.8; }
+.dulce-f .blob2 { position:absolute; width:110px; height:110px; border-radius:50% 60% 40% 55%/60% 40% 60% 40%; bottom:70px; left:-20px; background:radial-gradient(circle at 60% 60%,#e8879e,transparent 70%); opacity:.22; }
+.dulce-f .word { position:absolute; bottom:32px; left:0; right:0; text-align:center; font-size:46px; font-weight:400; color:#c4516a; letter-spacing:-0.02em; }
+.dulce-f .tag { position:absolute; top:16px; left:16px; font-family:var(--font-sans); font-size:9px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:#c4516a; }
+.dulce-f .hint { position:absolute; bottom:12px; left:0; right:0; text-align:center; font-family:var(--font-sans); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:#c4516a; opacity:.5; }
+
+/* PICANTE FRONT */
+.picante-f { background:#8b0a0a; }
+.picante-f .grad { position:absolute; inset:0; background:linear-gradient(135deg,#ff6b1a 0%,#e8340b 45%,#8b0a0a 100%); }
+.picante-f .shard1 { position:absolute; width:140px; height:140px; top:-10px; right:-10px; background:rgba(255,209,102,.14); clip-path:polygon(0 0,100% 0,100% 100%); transform:rotate(12deg); }
+.picante-f .shard2 { position:absolute; width:90px; height:90px; bottom:90px; left:8px; background:rgba(255,255,255,.07); clip-path:polygon(50% 0%,0% 100%,100% 100%); }
+.picante-f .glow { position:absolute; width:140px; height:140px; border-radius:50%; top:10px; left:50%; transform:translateX(-50%); background:radial-gradient(circle,rgba(255,209,102,.3) 0%,transparent 70%); animation:pglow 3s ease-in-out infinite; }
+.picante-f .word { position:absolute; bottom:32px; left:0; right:0; text-align:center; font-size:46px; font-weight:400; color:#fff; letter-spacing:-0.02em; }
+.picante-f .tag { position:absolute; top:16px; left:16px; font-family:var(--font-sans); font-size:9px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:#ffd166; }
+.picante-f .hint { position:absolute; bottom:12px; left:0; right:0; text-align:center; font-family:var(--font-sans); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.45); }
+
+/* RICO FRONT */
+.rico-f { background:#3d2200; }
+.rico-f .grad { position:absolute; inset:0; background:linear-gradient(160deg,rgba(212,168,67,.18) 0%,transparent 60%,rgba(160,112,32,.25) 100%); }
+.rico-f .shine { position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,#d4a843,transparent); opacity:.5; }
+.rico-f .dia1 { position:absolute; width:130px; height:130px; border:1px solid rgba(212,168,67,.22); top:25px; left:50%; transform:translateX(-50%) rotate(45deg); }
+.rico-f .dia2 { position:absolute; width:170px; height:170px; border:1px solid rgba(212,168,67,.11); top:5px; left:50%; transform:translateX(-50%) rotate(45deg); }
+.rico-f .dia3 { position:absolute; width:90px; height:90px; border:1px solid rgba(212,168,67,.35); top:65px; left:50%; transform:translateX(-50%) rotate(45deg); }
+.rico-f .word { position:absolute; bottom:32px; left:0; right:0; text-align:center; font-size:46px; font-weight:400; color:#d4a843; letter-spacing:-0.02em; }
+.rico-f .tag { position:absolute; top:16px; left:16px; font-family:var(--font-sans); font-size:9px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:#d4a843; }
+.rico-f .hint { position:absolute; bottom:12px; left:0; right:0; text-align:center; font-family:var(--font-sans); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:rgba(212,168,67,.45); }
+
+/* BACKS */
+.back-content { height:100%; display:flex; flex-direction:column; align-items:center; padding:20px 16px 16px; }
+.back-eng-label { font-family:var(--font-sans); font-size:10px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; margin-bottom:2px; }
+.back-eng-word { font-size:38px; font-weight:400; letter-spacing:-0.02em; line-height:1; margin-bottom:4px; }
+.back-divider { width:32px; height:1px; margin:10px 0 12px; }
+.cloud-title { font-family:var(--font-sans); font-size:9px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; margin-bottom:10px; opacity:.55; }
+.food-cloud { flex:1; width:100%; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:5px; overflow:hidden; }
+.food-pill { font-family:var(--font-sans); display:inline-block; padding:3px 8px; border-radius:50px; font-size:10px; white-space:nowrap; opacity:0; transform:scale(.8) translateY(4px); transition:opacity .35s ease, transform .35s ease; }
+.scene.flipped .food-pill { opacity:1; transform:scale(1) translateY(0); }
+.food-pill:nth-child(1){transition-delay:.28s} .food-pill:nth-child(2){transition-delay:.33s} .food-pill:nth-child(3){transition-delay:.38s}
+.food-pill:nth-child(4){transition-delay:.43s} .food-pill:nth-child(5){transition-delay:.48s} .food-pill:nth-child(6){transition-delay:.53s}
+.food-pill:nth-child(7){transition-delay:.58s} .food-pill:nth-child(8){transition-delay:.63s} .food-pill:nth-child(9){transition-delay:.68s}
+.food-pill:nth-child(10){transition-delay:.73s} .food-pill:nth-child(11){transition-delay:.78s} .food-pill:nth-child(12){transition-delay:.83s}
+
+.dulce-back-face { background:#fceef4; }
+.dulce-back-face .back-eng-label { color:#c4516a; }
+.dulce-back-face .back-eng-word  { color:#c4516a; }
+.dulce-back-face .back-divider   { background:#e8879e; opacity:.45; }
+.dulce-back-face .cloud-title    { color:#c4516a; }
+.dulce-back-face .food-pill      { background:rgba(232,135,158,.13); color:#c4516a; border:1px solid rgba(232,135,158,.35); }
+
+.picante-back-face { background:#120100; }
+.picante-back-face .back-eng-label { color:rgba(255,180,80,.65); }
+.picante-back-face .back-eng-word  { color:#ffd166; }
+.picante-back-face .back-divider   { background:#ff6b1a; opacity:.55; }
+.picante-back-face .cloud-title    { color:rgba(255,180,80,.55); }
+.picante-back-face .food-pill      { background:rgba(255,107,26,.13); color:#ffb366; border:1px solid rgba(255,107,26,.3); }
+
+.rico-back-face { background:#120a00; }
+.rico-back-face .back-eng-label { color:rgba(212,168,67,.6); }
+.rico-back-face .back-eng-word  { color:#d4a843; }
+.rico-back-face .back-divider   { background:#d4a843; opacity:.45; }
+.rico-back-face .cloud-title    { color:rgba(212,168,67,.5); }
+.rico-back-face .food-pill      { background:rgba(212,168,67,.11); color:#c89a38; border:1px solid rgba(212,168,67,.28); }
+
+@keyframes pglow { 0%,100%{opacity:.8;transform:translateX(-50%) scale(1)} 50%{opacity:1;transform:translateX(-50%) scale(1.1)} }
+</style>
+
+<div class="sv-wrap">
+  <div class="sv-prompt">
+    <div class="eyebrow">Sabores del Mundo · Community Vocabulary</div>
+    <h1>Think of a favorite dish from your own culture<br><em>that defines your home.</em></h1>
+    <p class="sub">Tap each card to explore the language of flavor.</p>
+  </div>
+
+  <div class="cards-row">
+
+    <!-- DULCE -->
+    <div class="scene" id="sc-dulce" role="button" tabindex="0" aria-label="Dulce — tap to flip">
+      <div class="inner">
+        <div class="face dulce-f">
+          <div class="blob1"></div>
+          <div class="blob2"></div>
+          <div class="tag">es · Sweet</div>
+          <div class="word">Dulce</div>
+          <div class="hint">Tap to explore</div>
+        </div>
+        <div class="face back-face dulce-back-face">
+          <div class="back-content">
+            <div class="back-eng-label">In English</div>
+            <div class="back-eng-word">Sweet</div>
+            <div class="back-divider"></div>
+            <div class="cloud-title">Community dishes</div>
+            <div class="food-cloud" id="cl-dulce"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PICANTE -->
+    <div class="scene" id="sc-picante" role="button" tabindex="0" aria-label="Picante — tap to flip">
+      <div class="inner">
+        <div class="face picante-f">
+          <div class="grad"></div>
+          <div class="shard1"></div>
+          <div class="shard2"></div>
+          <div class="glow"></div>
+          <div class="tag">es · Spicy</div>
+          <div class="word">Picante</div>
+          <div class="hint">Tap to explore</div>
+        </div>
+        <div class="face back-face picante-back-face">
+          <div class="back-content">
+            <div class="back-eng-label">In English</div>
+            <div class="back-eng-word">Spicy</div>
+            <div class="back-divider"></div>
+            <div class="cloud-title">Community dishes</div>
+            <div class="food-cloud" id="cl-picante"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RICO -->
+    <div class="scene" id="sc-rico" role="button" tabindex="0" aria-label="Rico — tap to flip">
+      <div class="inner">
+        <div class="face rico-f">
+          <div class="grad"></div>
+          <div class="shine"></div>
+          <div class="dia2"></div>
+          <div class="dia1"></div>
+          <div class="dia3"></div>
+          <div class="tag">es · Delicious</div>
+          <div class="word">Rico</div>
+          <div class="hint">Tap to explore</div>
+        </div>
+        <div class="face back-face rico-back-face">
+          <div class="back-content">
+            <div class="back-eng-label">In English</div>
+            <div class="back-eng-word">Delicious</div>
+            <div class="back-divider"></div>
+            <div class="cloud-title">Community dishes</div>
+            <div class="food-cloud" id="cl-rico"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const foods = {
+  dulce: ['Apple Pie','Mochi','Gulab Jamun','Baklava','Tres Leches','Sticky Rice','Churros','Halwa','Tapioca Pudding','Pastel de Nata','Malasada','Alfajores'],
+  picante: ['Kimchi Jjigae','Vindaloo','Mapo Tofu','Jerk Chicken','Harissa Lamb','Sichuan Hot Pot','Suya','Paprikash','Laab','Piri Piri','Shrimp Creole','Birria Tacos'],
+  rico: ['Biryani','Ramen','Moussaka','Pho','Bobotie','Paella','Tagine','Rendang','Goulash','Feijoada','Pierogi','Injera & Wot']
+};
+
+['dulce','picante','rico'].forEach(key => {
+  const cloud = document.getElementById('cl-' + key);
+  foods[key].forEach(name => {
+    const pill = document.createElement('span');
+    pill.className = 'food-pill';
+    pill.textContent = name;
+    cloud.appendChild(pill);
+  });
+  const scene = document.getElementById('sc-' + key);
+  const toggle = () => scene.classList.toggle('flipped');
+  scene.addEventListener('click', toggle);
+  scene.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
+});
+</script>
